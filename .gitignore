@@ -1,0 +1,21 @@
+# Build and Compiled files
+bin/
+out/
+target/
+*.class
+
+# IDE Configuration
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS specific files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Log and temp files
+*.log
+*.tmp
