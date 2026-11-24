@@ -1,19 +1,26 @@
 package app;
 
-import frame.*;
+import frame.GymCAFrame;
 
+import javax.swing.*;
 import java.awt.*;
 
 public class Main {
 
     public static void main(String[] args) {
-        GymCAFrame finestra = new GymCAFrame("Alimentazione consigliata"
-                + " GYM AC");
-        Toolkit kit = finestra.getToolkit();
-        Dimension dim = kit.getScreenSize();
+        EventQueue.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+            }
 
-        finestra.setBounds(dim.width/10, dim.height/6,
-                dim.width/2,dim.height/2);
-        finestra.setVisible(true);
+            GymCAFrame finestra = new GymCAFrame("Alimentazione Consigliata - GYM AC");
+            Toolkit kit = finestra.getToolkit();
+            Dimension dim = kit.getScreenSize();
+
+            finestra.setLocation(dim.width / 4, dim.height / 6);
+            finestra.setResizable(true);
+            finestra.setVisible(true);
+        });
     }
 }

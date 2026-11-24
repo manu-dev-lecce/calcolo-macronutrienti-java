@@ -1,71 +1,96 @@
 package frame;
 
 import matematica.BMR;
+import matematica.TDEE;
 
 import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 
 public class GymCAFrame extends JFrame {
 
-    private double altezza,peso,età,risultato;
-    private String genere,tipoAttività;
-    //private ImageIcon icona1 = new ImageIcon(".JPG");
-    private ImageIcon icona1 = new ImageIcon("work.png");
-    private ImageIcon icona2 = new ImageIcon("work1.PNG");
-    private ImageIcon icona3 = new ImageIcon("WORK2.png");
-    private ImageIcon icona4 = new ImageIcon("WORK3.PNG");
-    private ImageIcon icona5 = new ImageIcon("WORK4.PNG");
-    private ImageIcon icona6 = new ImageIcon("COSA.PNG");
+    private double altezza;
+    private double peso;
+    private double eta;
+    private double bmrValore = 0;
+    private double tdeeValore = 0;
+    private String genere;
+    private String tipoAttivita;
 
+    // Helper per caricare le icone con gestione case-insensitive e fallback
+    private static ImageIcon caricaIcona(String... possibiliNomi) {
+        for (String nome : possibiliNomi) {
+            File f = new File(nome);
+            if (f.exists()) {
+                return new ImageIcon(nome);
+            }
+        }
+        return new ImageIcon();
+    }
 
-    //bottoni della finestra
+    private ImageIcon icona1 = caricaIcona("work.png", "WORK.PNG");
+    private ImageIcon icona2 = caricaIcona("WORK1.png", "work1.png", "WORK1.PNG");
+    private ImageIcon icona3 = caricaIcona("work2.png", "WORK2.PNG", "WORK2.png");
+    private ImageIcon icona4 = caricaIcona("WORK3.png", "work3.png", "WORK3.PNG");
+    private ImageIcon icona5 = caricaIcona("WORK4.png", "work4.png", "WORK4.PNG");
+    private ImageIcon icona6 = caricaIcona("COSA.png", "cosa.png", "COSA.PNG");
+
+    // Bottoni della finestra
     private JButton bTDEE = new JButton("TDEE");
     private JButton bReset = new JButton("reset");
     private JButton bBMR = new JButton("BMR");
-    private JButton bSedentario = new JButton (icona1);
-    private JButton bLeggermenteAttivo = new JButton (icona2);
-    private JButton bModeratamenteAttivo = new JButton (icona3);
-    private JButton bMoltoAttivo = new JButton (icona4);
-    private JButton bEstremamenteAttivo = new JButton (icona5);
-    private JButton bInfo = new JButton (icona6);
+    private JButton bSedentario = new JButton(icona1);
+    private JButton bLeggermenteAttivo = new JButton(icona2);
+    private JButton bModeratamenteAttivo = new JButton(icona3);
+    private JButton bMoltoAttivo = new JButton(icona4);
+    private JButton bEstremamenteAttivo = new JButton(icona5);
+    private JButton bInfo = new JButton(icona6);
 
-    // lunghezza della barra vuota
+    // Campi di input e output
     private JTextField tA = new JTextField(5);
     private JTextField tP = new JTextField(5);
     private JTextField tE = new JTextField(5);
     private JTextField tS = new JTextField(5);
     private JTextField tR = new JTextField(24);
 
-    private JLabel //testo per l'inserimento
-            lA    =  new JLabel("Altezza Cm: ", JLabel.RIGHT),
-            lP    =  new JLabel("Peso kg: ", JLabel.RIGHT),
-            lE    =  new JLabel("Età : ", JLabel.RIGHT),
-            lS    =  new JLabel("M/F: ", JLabel.RIGHT),
-            lR    =  new JLabel("Ottieni : ", JLabel.RIGHT);
+    private JLabel
+            lA = new JLabel("Altezza Cm: ", JLabel.RIGHT),
+            lP = new JLabel("Peso kg: ", JLabel.RIGHT),
+            lE = new JLabel("Età: ", JLabel.RIGHT),
+            lS = new JLabel("M/F: ", JLabel.RIGHT),
+            lR = new JLabel("Risultato: ", JLabel.RIGHT);
 
     private JPanel input = new JPanel(),
             output = new JPanel(),
-            pulsantiBase = new JPanel(),
             pulsanti1 = new JPanel(),
             pulsanti = new JPanel();
 
-    private JTextArea textArea = new JTextArea("PER INIZIARE INSERISCI I DATI DELLA PERSONA, SELEZIONA BMR "
-            + "INDICA IL TIPO DI ATTIVITA  E SUCCESIVAMENTE IL TASTO TDEE"  	);
+    private JTextArea textArea = new JTextArea(
+            "GUIDA:\n"
+            + "1. Inserisci i dati: Altezza (cm), Peso (kg), Età, Genere (M o F).\n"
+            + "2. Premi il pulsante BMR per calcolare il Metabolismo Basale.\n"
+            + "3. Seleziona il livello di attività fisica (Sedentario, Leggero, Moderato, Molto, Estremo).\n"
+            + "4. Premi il pulsante TDEE per ottenere il fabbisogno calorico giornaliero stimato."
+    );
     private Box vertical = Box.createVerticalBox();
-    private Box horizontal = Box.createHorizontalBox();
 
     public GymCAFrame(String titolo) {
         setTitle(titolo);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         Container cp = getContentPane();
 
-        bBMR.setPreferredSize(new Dimension(75,100));
-        bReset.setPreferredSize(new Dimension(75,100));
-        bTDEE.setPreferredSize(new Dimension(75,100));
+        bBMR.setPreferredSize(new Dimension(85, 90));
+        bReset.setPreferredSize(new Dimension(85, 90));
+        bTDEE.setPreferredSize(new Dimension(85, 90));
+
+        bSedentario.setToolTipText("Sedentario (x 1.2): poco o nessun esercizio");
+        bLeggermenteAttivo.setToolTipText("Leggermente attivo (x 1.375): esercizio 1-3 giorni/settimana");
+        bModeratamenteAttivo.setToolTipText("Moderatamente attivo (x 1.55): esercizio 3-5 giorni/settimana");
+        bMoltoAttivo.setToolTipText("Molto attivo (x 1.725): esercizio 6-7 giorni/settimana");
+        bEstremamenteAttivo.setToolTipText("Estremamente attivo (x 1.9): lavoro fisico o allenamento intenso");
+        bInfo.setToolTipText("Guida all'uso");
 
         lA.setForeground(Color.WHITE);
         lP.setForeground(Color.WHITE);
@@ -86,18 +111,14 @@ public class GymCAFrame extends JFrame {
         output.add(lR);
         output.add(tR);
         tR.setEditable(false);
+        tR.setFont(new Font("SansSerif", Font.BOLD, 14));
 
+        pulsanti.setLayout(new GridLayout(3, 1, 5, 5));
         pulsanti.add(bBMR);
         pulsanti.add(bTDEE);
         pulsanti.add(bReset);
 
-        pulsantiBase.add(horizontal,BorderLayout.CENTER);
-        vertical.add(pulsanti1);
-        vertical.add(Box.createVerticalStrut(20));
-        vertical.add(textArea);
-
-        textArea.setVisible(false);
-        pulsanti1.setLayout(new GridLayout(2,2,10,10));
+        pulsanti1.setLayout(new GridLayout(2, 3, 10, 10));
         pulsanti1.add(bSedentario);
         pulsanti1.add(bLeggermenteAttivo);
         pulsanti1.add(bModeratamenteAttivo);
@@ -105,149 +126,167 @@ public class GymCAFrame extends JFrame {
         pulsanti1.add(bEstremamenteAttivo);
         pulsanti1.add(bInfo);
 
+        textArea.setEditable(false);
+        textArea.setBackground(new Color(245, 245, 245));
+        textArea.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        textArea.setVisible(false);
 
-        input.setBackground(Color.blue);
-        output.setBackground(Color.white);
-        pulsanti.setBackground(Color.blue);
+        vertical.add(pulsanti1);
+        vertical.add(Box.createVerticalStrut(15));
+        vertical.add(textArea);
+
+        input.setBackground(new Color(41, 128, 185));
+        output.setBackground(Color.WHITE);
+        pulsanti.setBackground(new Color(41, 128, 185));
 
         cp.setLayout(new BorderLayout());
         cp.add(input, BorderLayout.NORTH);
         cp.add(output, BorderLayout.SOUTH);
-        cp.add(vertical,BorderLayout.CENTER);
+        cp.add(vertical, BorderLayout.CENTER);
         cp.add(pulsanti, BorderLayout.EAST);
-
-
-
-        tA.getDocument().addDocumentListener(new LeggiAltezza());
-        tP.getDocument().addDocumentListener(new LeggiPeso());
-        tE.getDocument().addDocumentListener(new LeggiEtà());
-        tS.getDocument().addDocumentListener(new LeggiGenere());
 
         bBMR.addActionListener(new CalcolaBMR());
         bReset.addActionListener(new Reset());
         bTDEE.addActionListener(new CalcolaTDEE());
-        Clicklistener click = new Clicklistener();
+
+        ClickListener click = new ClickListener();
         bSedentario.addActionListener(click);
-        bEstremamenteAttivo.addActionListener(click);
         bLeggermenteAttivo.addActionListener(click);
         bModeratamenteAttivo.addActionListener(click);
         bMoltoAttivo.addActionListener(click);
+        bEstremamenteAttivo.addActionListener(click);
         bInfo.addActionListener(click);
+
         pack();
     }
 
+    private boolean validaCampiInput() {
+        try {
+            String strA = tA.getText().trim().replace(',', '.');
+            String strP = tP.getText().trim().replace(',', '.');
+            String strE = tE.getText().trim().replace(',', '.');
+            String strS = tS.getText().trim();
 
+            if (strA.isEmpty() || strP.isEmpty() || strE.isEmpty() || strS.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Compila tutti i campi (Altezza, Peso, Età e Genere M/F)!",
+                        "Dati mancanti",
+                        JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
 
-    class LeggiAltezza implements DocumentListener  {
-        public void insertUpdate(DocumentEvent e)  {
-            altezza = Double.parseDouble(tA.getText());
-        }
+            altezza = Double.parseDouble(strA);
+            peso = Double.parseDouble(strP);
+            eta = Double.parseDouble(strE);
 
-        public void removeUpdate(DocumentEvent e)  {
-        }
+            if (altezza <= 0 || peso <= 0 || eta <= 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Altezza, Peso ed Età devono essere valori maggiori di zero!",
+                        "Valori non validi",
+                        JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
 
-        public void changedUpdate(DocumentEvent e)	 {
-        }
-    }
+            if (!strS.equalsIgnoreCase("M") && !strS.equalsIgnoreCase("F")) {
+                JOptionPane.showMessageDialog(this,
+                        "Il campo genere accetta solo 'M' per maschio o 'F' per femmina!",
+                        "Genere non valido",
+                        JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
 
-    class LeggiPeso implements DocumentListener  {
-        public void insertUpdate(DocumentEvent e)  {
-            peso = Double.parseDouble(tP.getText());
-        }
+            genere = strS.toUpperCase();
+            return true;
 
-        public void removeUpdate(DocumentEvent e)  {
-        }
-
-        public void changedUpdate(DocumentEvent e)	 {
-        }
-    }
-
-    class LeggiEtà implements DocumentListener  {
-        public void insertUpdate(DocumentEvent e) {
-            età = Double.parseDouble(tE.getText());
-        }
-
-        public void removeUpdate(DocumentEvent e)  {
-        }
-
-        public void changedUpdate(DocumentEvent e)	 {
-        }
-    }
-
-    class LeggiGenere implements DocumentListener  {
-        public void insertUpdate(DocumentEvent e) {
-            genere = tS.getText();
-        }
-
-        public void removeUpdate(DocumentEvent e)  {
-        }
-
-        public void changedUpdate(DocumentEvent e)	 {
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Inserisci numeri validi per Altezza, Peso ed Età!",
+                    "Errore di formato",
+                    JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
 
     class CalcolaBMR implements ActionListener {
+        @Override
         public void actionPerformed(ActionEvent e) {
-            BMR bmr = new BMR(altezza,peso,età,genere);
-            risultato = bmr.bmrCalculator();
-            tR.setText("BMR = " + risultato);
+            if (!validaCampiInput()) {
+                return;
+            }
+
+            BMR bmr = new BMR(altezza, peso, eta, genere);
+            bmrValore = bmr.bmrCalculator();
+            tR.setText("BMR = " + bmrValore + " kcal");
         }
     }
 
     class CalcolaTDEE implements ActionListener {
+        @Override
         public void actionPerformed(ActionEvent e) {
-            if(risultato != 0 && tipoAttività != null) {
-                switch(tipoAttività) {
-                    case "sedentario": risultato *= 1.2;
-                        break;
-                    case "estremamente attivo": risultato *= 2.3;
-                        break;
-
-                    //AGGIUNGERE GLI ALTRI case:
+            if (bmrValore <= 0) {
+                if (validaCampiInput()) {
+                    BMR bmr = new BMR(altezza, peso, eta, genere);
+                    bmrValore = bmr.bmrCalculator();
+                } else {
+                    return;
                 }
-
-                tR.setText("TDEE = " + risultato);
             }
-            else
+
+            if (tipoAttivita == null) {
                 JOptionPane.showMessageDialog(GymCAFrame.this,
-                        "Devi prima calcolare il BMR e scegliere il tipo di attività!");
+                        "Seleziona prima un livello di attività fisica con i pulsanti al centro!",
+                        "Attività non selezionata",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            TDEE tdee = new TDEE(bmrValore, tipoAttivita);
+            tdeeValore = tdee.calcola();
+
+            tR.setText("TDEE = " + tdeeValore + " kcal (" + tipoAttivita + ")");
         }
     }
 
-    private class Clicklistener implements ActionListener {
-        public void actionPerformed(ActionEvent e)  {
-
-            if (e.getSource() == bModeratamenteAttivo) {
-                tipoAttività = "moderatamente attivo";
-            }
-            else if (e.getSource() == bLeggermenteAttivo) {
-                tipoAttività = "leggermente attivo";
-            }
-            else if (e.getSource() == bMoltoAttivo) {
-                tipoAttività = "molto attivo";
-            }
-            else if (e.getSource() == bEstremamenteAttivo) {
-                tipoAttività = "estremamente attivo";
-            }
-            else if (e.getSource() == bSedentario) {
-                tipoAttività = "sedentario";
-            }
-            else if (e.getSource() == bInfo) {
-                textArea.setVisible(true);
+    private class ClickListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if (e.getSource() == bSedentario) {
+                tipoAttivita = "sedentario";
+            } else if (e.getSource() == bLeggermenteAttivo) {
+                tipoAttivita = "leggermente attivo";
+            } else if (e.getSource() == bModeratamenteAttivo) {
+                tipoAttivita = "moderatamente attivo";
+            } else if (e.getSource() == bMoltoAttivo) {
+                tipoAttivita = "molto attivo";
+            } else if (e.getSource() == bEstremamenteAttivo) {
+                tipoAttivita = "estremamente attivo";
+            } else if (e.getSource() == bInfo) {
+                textArea.setVisible(!textArea.isVisible());
+                pack();
+                return;
             }
 
+            if (tipoAttivita != null) {
+                tR.setText("Attività: " + tipoAttivita + " (premi TDEE per calcolare)");
+            }
         }
     }
 
     class Reset implements ActionListener {
+        @Override
         public void actionPerformed(ActionEvent e) {
             tA.setText(null);
             tP.setText(null);
             tE.setText(null);
             tS.setText(null);
-            tR.setText(null) ;
-            altezza=peso=età=0;
+            tR.setText(null);
+            altezza = peso = eta = 0;
+            bmrValore = 0;
+            tdeeValore = 0;
             genere = null;
+            tipoAttivita = null;
+            textArea.setVisible(false);
+            pack();
         }
     }
 }
