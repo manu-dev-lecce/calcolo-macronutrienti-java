@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>Calcolo Macronutrienti e Fabbisogno Calorico (Gym AC)</name>
-    <description>Applicazione desktop Java Swing per il calcolo di BMR (Harris-Benedict) e TDEE.</description>
+    <description>Applicazione desktop Java Swing per il calcolo del BMR (Harris-Benedict) e TDEE.</description>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -29,16 +29,6 @@
     </dependencies>
 
     <build>
-        <sourceDirectory>src</sourceDirectory>
-        <resources>
-            <resource>
-                <directory>.</directory>
-                <includes>
-                    <include>*.png</include>
-                </includes>
-            </resource>
-        </resources>
-
         <plugins>
             <!-- Compiler Plugin -->
             <plugin>
@@ -59,7 +49,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>app.Main</mainClass>
+                            <mainClass>it.gymac.app.Main</mainClass>
                         </manifest>
                     </archive>
                 </configuration>

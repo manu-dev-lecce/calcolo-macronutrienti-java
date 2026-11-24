@@ -1,6 +1,6 @@
-package app;
+package it.gymac.app;
 
-import frame.GymCAFrame;
+import it.gymac.ui.GymNutritionFrame;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,13 +14,13 @@ public class Main {
             } catch (Exception ignored) {
             }
 
-            GymCAFrame finestra = new GymCAFrame("Alimentazione Consigliata - GYM AC");
-            Toolkit kit = finestra.getToolkit();
+            GymNutritionFrame frame = new GymNutritionFrame("Alimentazione Consigliata - GYM AC");
+            Toolkit kit = frame.getToolkit();
             Dimension dim = kit.getScreenSize();
 
-            finestra.setLocation(dim.width / 4, dim.height / 6);
-            finestra.setResizable(true);
-            finestra.setVisible(true);
+            frame.setLocation(dim.width / 4, dim.height / 6);
+            frame.setResizable(true);
+            frame.setVisible(true);
         });
     }
 }
