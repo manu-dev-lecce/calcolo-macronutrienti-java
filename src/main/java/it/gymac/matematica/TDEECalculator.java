@@ -1,11 +1,16 @@
 package it.gymac.matematica;
 
+import it.gymac.domain.ActivityLevel;
+
 /**
  * Calcolatore del Fabbisogno Calorico Giornaliero Stimato
  * (TDEE - Total Daily Energy Expenditure).
  */
 public class TDEECalculator {
 
+    /**
+     * Alias retrocompatibile dell'enum del dominio.
+     */
     public enum ActivityLevel {
         SEDENTARIO("sedentario", 1.2),
         LEGGERMENTE_ATTIVO("leggermente attivo", 1.375),
@@ -40,28 +45,53 @@ public class TDEECalculator {
             }
             return null;
         }
+
+        public it.gymac.domain.ActivityLevel toDomain() {
+            return it.gymac.domain.ActivityLevel.valueOf(this.name());
+        }
     }
 
     private final double bmr;
-    private final ActivityLevel activityLevel;
+    private final double multiplier;
+    private final String activityDescription;
     private double result;
 
     public TDEECalculator(double bmr, ActivityLevel activityLevel) {
         this.bmr = bmr;
-        this.activityLevel = activityLevel;
+        if (activityLevel != null) {
+            this.multiplier = activityLevel.getMultiplier();
+            this.activityDescription = activityLevel.getDescription();
+        } else {
+            this.multiplier = 1.0;
+            this.activityDescription = null;
+        }
+    }
+
+    public TDEECalculator(double bmr, it.gymac.domain.ActivityLevel domainLevel) {
+        this.bmr = bmr;
+        if (domainLevel != null) {
+            this.multiplier = domainLevel.getMultiplier();
+            this.activityDescription = domainLevel.getLabel();
+        } else {
+            this.multiplier = 1.0;
+            this.activityDescription = null;
+        }
     }
 
     public TDEECalculator(double bmr, String activityDescription) {
         this.bmr = bmr;
-        this.activityLevel = ActivityLevel.fromString(activityDescription);
+        this.activityDescription = activityDescription;
+        ActivityLevel level = ActivityLevel.fromString(activityDescription);
+        if (level != null) {
+            this.multiplier = level.getMultiplier();
+        } else {
+            it.gymac.domain.ActivityLevel domainLevel = it.gymac.domain.ActivityLevel.fromString(activityDescription);
+            this.multiplier = (domainLevel != null) ? domainLevel.getMultiplier() : 1.0;
+        }
     }
 
     public double calculate() {
-        if (activityLevel != null) {
-            this.result = bmr * activityLevel.getMultiplier();
-        } else {
-            this.result = bmr;
-        }
+        this.result = bmr * multiplier;
         return Math.round(this.result * 100.0) / 100.0;
     }
 
@@ -70,6 +100,6 @@ public class TDEECalculator {
     }
 
     public ActivityLevel getActivityLevel() {
-        return activityLevel;
+        return ActivityLevel.fromString(activityDescription);
     }
 }

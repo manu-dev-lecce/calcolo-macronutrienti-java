@@ -1,40 +1,45 @@
 package it.gymac.matematica;
 
+import it.gymac.domain.Gender;
+
 /**
- * Calcolatore del Metabolismo Basale (BMR - Basal Metabolic Rate)
- * basato sull'equazione classica di Harris-Benedict.
+ * Calcolatore del Metabolismo Basale (BMR - Basal Metabolic Rate).
+ * Supporta la formula classica Harris-Benedict e la moderna Mifflin-St Jeor.
  */
 public class BMRCalculator {
+
     private final double cmHeight;
     private final double kgWeight;
     private final double age;
-    private final String gender;
+    private final Gender gender;
+    private final BmrFormula formula;
     private double result;
 
+    /**
+     * Costruttore retrocompatibile per le chiamate esistenti con gender testuale.
+     */
     public BMRCalculator(double cmHeight, double kgWeight, double age, String gender) {
+        this(cmHeight, kgWeight, age, Gender.fromString(gender), new HarrisBenedictFormula());
+    }
+
+    /**
+     * Costruttore principale con Gender tipizzato e Strategy formula configurabile.
+     */
+    public BMRCalculator(double cmHeight, double kgWeight, double age, Gender gender, BmrFormula formula) {
         this.cmHeight = cmHeight;
         this.kgWeight = kgWeight;
         this.age = age;
         this.gender = gender;
+        this.formula = (formula != null) ? formula : new HarrisBenedictFormula();
     }
 
     public double calculate() {
         if (gender == null) {
-            result = 0.0;
+            this.result = 0.0;
             return 0.0;
         }
-
-        if (gender.equalsIgnoreCase("F")) {
-            // Formula Harris-Benedict per donne
-            result = 655.0 + (9.6 * kgWeight) + (1.8 * cmHeight) - (4.7 * age);
-        } else if (gender.equalsIgnoreCase("M")) {
-            // Formula Harris-Benedict per uomini
-            result = 66.0 + (13.7 * kgWeight) + (5.0 * cmHeight) - (6.8 * age);
-        } else {
-            result = 0.0;
-        }
-
-        return Math.round(result * 100.0) / 100.0;
+        this.result = formula.calculate(cmHeight, kgWeight, age, gender);
+        return this.result;
     }
 
     public double getResult() {
@@ -54,6 +59,14 @@ public class BMRCalculator {
     }
 
     public String getGender() {
+        return (gender != null) ? gender.getCode() : null;
+    }
+
+    public Gender getGenderEnum() {
         return gender;
+    }
+
+    public BmrFormula getFormula() {
+        return formula;
     }
 }
